@@ -87,7 +87,7 @@ local function showRecipeTooltip(row)
   end
   if x.c.back > 0 then costTip:AddDoubleLine("Back", ns.Money(x.c.back) .. " |cff808080" .. x.c.rsrc .. "|r", 0.6, 0.6, 0.6) end
   if x.c.rsrc == "disenchant" and ns.SalvagerOn() then
-    costTip:AddLine("Disenchant value with the Arcane Salvager (dust/essence rolled from min to max + 1)", 0.6, 0.6, 0.6)
+    costTip:AddLine("Disenchant Value (Arcane Salvager)", 0.6, 0.6, 0.6)
   end
   if not x.value then costTip:AddDoubleLine("Net", ns.Money(x.c.net), 0.6, 0.6, 0.6) end
   if x.value and ns.DB.resale == "none" then costTip:AddLine("Valued at AH or vendor (resale is set to Ignore)", 0.6, 0.6, 0.6) end
