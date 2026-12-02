@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Disenchant value now takes only the AH cut off dust, essences and shards, not the sell-through rate: enchanting materials nearly always sell. Crafted items sold on the AH still use both.
 - **Sortable columns:** click a column header to sort by it, click again to reverse; an arrow shows the current sort. Skill-up % sorts highest first, with cheaper cost per point first on ties; Cost per point cheapest first, with the higher skill-up chance first on ties. Works on the Profit and Recipes tabs too. Recipes with no price always stay at the bottom, and each tab remembers its sort.
 - Recipe data updated from Wowhead (2 Dec):
   - Leatherworking: Blue Dragonscale Leggings now learned at 290 (was 300), Green Dragonscale Gauntlets 255 with yellow from 275 (was 280), Dragonscale Breastplate 230 with yellow from 250 (was 255).

@@ -416,7 +416,8 @@ local function matValue(id)
   local p = ns.AHPrice(id)
   if not p and DB.useWH and D.items[id] and D.items[id][4] > 0 then p = D.items[id][4] end
   if not p then return 0 end
-  return p * (1 - DB.ahCut / 100) * (DB.ahSellThrough / 100)
+  -- Dust, essences and shards nearly always sell, so only the AH cut applies, not the sell-through rate.
+  return p * (1 - DB.ahCut / 100)
 end
 
 local deWaiting = {}   -- items whose level/type we've asked the game for
@@ -474,7 +475,7 @@ local function rowValue(rows, ilvl)
   return 0
 end
 
--- Expected AH value (after cut and sell-through) of disenchanting one of this item; 0 if it can't be.
+-- Expected AH value (after the AH cut) of disenchanting one of this item; 0 if it can't be.
 function ns.DisenchantValue(id)
   if not id or id == 0 or enchanterMade[id] then return 0 end
   local quality, ilvl, classID = itemBasics(id)
