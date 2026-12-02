@@ -52,7 +52,7 @@ local function profitText(v)
   return v >= 0 and ("|cff40c040+|r" .. m) or ("|cffff4040-|r" .. m)
 end
 
--- Reagent lines. One you'd make yourself (craft or smelt) shows no cost of its own; instead a "↳" line under it
+-- Reagent lines. One you'd make yourself (craft or smelt) shows no cost of its own; instead a "»" line under it
 -- for each of its materials, with what that much of it costs (nested reagents indent further).
 local function qtyText(q)
   if q == math.floor(q) then return tostring(q) end
@@ -61,7 +61,7 @@ end
 local function addReagentLines(lines, depth)
   depth = depth or 0
   for _, l in ipairs(lines) do
-    local prefix = depth == 0 and "" or (string.rep("    ", depth - 1) .. "  |cff808080↳|r ")
+    local prefix = depth == 0 and "" or (string.rep("    ", depth - 1) .. "  |cff808080»|r ")
     local name = prefix .. qtyText(l.q) .. "x " .. ns.ItemColor(l.id) .. ns.ItemName(l.id) .. "|r"
     local made = l.u.craft and (l.u.src == "craft" or l.u.src == "smelt") and depth < 3
     if made then
