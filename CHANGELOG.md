@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+- Recipe data updated from Wowhead (2 Dec):
+  - Leatherworking: Blue Dragonscale Leggings now learned at 290 (was 300), Green Dragonscale Gauntlets 255 with yellow from 275 (was 280), Dragonscale Breastplate 230 with yellow from 250 (was 255).
+  - Cooking: Skywall Souffle and Pincer Bites now use Mild Spices instead of Simple Flour, and Skywall Souffle needs 1 Small Egg instead of 2.
+  - Engineering: SAF-T Tabs and SAF-T Copper Bomb use Linen Cloth; Wowhead previously listed a Linen Cloak, which made them look far too expensive.
+  - 13 recipes have updated sources (mostly newly listed as drops).
+
 ## 0.16.0
 - Fixed: switching professions could record one profession's recipes at another's skill level (e.g. new Leatherworking recipes as orange at your First Aid skill), which then showed wrong thresholds such as 1 146 146 146. Colours are now only recorded for the open profession's own recipes, when the window and your profession list agree on the skill, and impossible records already saved are removed when the add-on loads.
 - **Arcane Salvager:** the bonus now follows the rule measured over 700 boosted disenchants: dust and essence amounts are rolled evenly from the normal minimum up to one more than the normal maximum (a 1–2 drop averages 2.0, a 2–5 drop 4.0), instead of a flat 30% chance of max + 1. Essences and 1–2 dust are worth a little more near a Salvager than before, 2–5 dust a little less.
