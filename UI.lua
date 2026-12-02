@@ -52,6 +52,35 @@ local function profitText(v)
   return v >= 0 and ("|cff40c040+|r" .. m) or ("|cffff4040-|r" .. m)
 end
 
+-- Reagent lines. One you'd make yourself (craft or smelt) shows no cost of its own; instead a "↳" line under it
+-- for each of its materials, with what that much of it costs (nested reagents indent further).
+local function qtyText(q)
+  if q == math.floor(q) then return tostring(q) end
+  return (("%.2f"):format(q):gsub("0+$", ""))
+end
+local function addReagentLines(lines, depth)
+  depth = depth or 0
+  for _, l in ipairs(lines) do
+    local prefix = depth == 0 and "" or (string.rep("    ", depth - 1) .. "  |cff808080↳|r ")
+    local name = prefix .. qtyText(l.q) .. "x " .. ns.ItemColor(l.id) .. ns.ItemName(l.id) .. "|r"
+    local made = l.u.craft and (l.u.src == "craft" or l.u.src == "smelt") and depth < 3
+    if made then
+      costTip:AddDoubleLine(name, "|cff808080" .. l.u.src .. "|r", 1, 1, 1)
+      local r, sub = l.u.craft, {}
+      local per = l.q / ns.Made(r)
+      local reag = r[10]
+      for i = 1, #reag, 2 do
+        sub[#sub + 1] = { id = reag[i], q = reag[i + 1] * per, u = ns.UnitCost(reag[i]) }
+      end
+      addReagentLines(sub, depth + 1)
+    else
+      local r, g, b = 1, 1, 1
+      if depth > 0 then r, g, b = 0.85, 0.85, 0.85 end
+      costTip:AddDoubleLine(name, (l.u.p and ns.Money(l.u.p * l.q) or "?") .. " |cff808080" .. l.u.src .. "|r", r, g, b)
+    end
+  end
+end
+
 local function showRecipeTooltip(row)
   local x = row.x
   itemTip = itemTip or tip("BestSkillUpItemTip", true)
@@ -81,10 +110,7 @@ local function showRecipeTooltip(row)
   else
     costTip:AddDoubleLine(("%d%%  ·  %.2f crafts/pt"):format(x.p * 100, 1 / x.p), ns.Money(x.perPt) .. "/pt", 1, 1, 1)
   end
-  for _, l in ipairs(x.c.lines) do
-    costTip:AddDoubleLine(l.q .. "x " .. ns.ItemColor(l.id) .. ns.ItemName(l.id) .. "|r",
-      (l.u.p and ns.Money(l.u.p * l.q) or "?") .. " |cff808080" .. l.u.src .. "|r", 1, 1, 1)
-  end
+  addReagentLines(x.c.lines)
   if x.c.back > 0 then costTip:AddDoubleLine("Back", ns.Money(x.c.back) .. " |cff808080" .. x.c.rsrc .. "|r", 0.6, 0.6, 0.6) end
   if x.c.rsrc == "disenchant" and ns.SalvagerOn() then
     costTip:AddLine("Disenchant value (Arcane Salvager)", 0.6, 0.6, 0.6)
