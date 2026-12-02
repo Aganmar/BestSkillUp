@@ -218,8 +218,49 @@ function ns.ApplySeen(id)
   r.corrected = (o ~= r.base[1] or y ~= r.base[2] or g ~= r.base[3] or gr ~= r.base[4]) or nil
 end
 
-local function recordSeen(id, d, s)
-  if d == nil or s == nil or not ns.FindRecipe(id) then return end
+-- Colours the game showed that can't be real: orange, yellow or green more than 50 points past the skill at which
+-- Wowhead says the recipe goes grey (WoW: Forever's real differences are about 20 points). A scan taken while
+-- switching professions could pair one profession's recipes with another's skill and record these.
+local function sanitizeSeen()
+  for id, S in pairs(DB.seen) do
+    local r = ns.FindRecipe(id)
+    local gr = r and (r.base and r.base[4] or r[8])
+    if gr and gr > 0 then
+      for d = 0, 2 do
+        local e = S[d]
+        if e and e[2] > gr + 50 then
+          if e[1] > gr + 50 then S[d] = nil else e[2] = e[1] end
+        end
+      end
+      if next(S) == nil then DB.seen[id] = nil end
+    end
+  end
+end
+
+-- The skill the character's profession list shows for a profession, if it has it (same sources as readSkillLines).
+local function listedSkill(line)
+  if GetProfessions and GetProfessionInfo then
+    local idx = { GetProfessions() }
+    for i = 1, 6 do
+      local p = idx[i]
+      if p then
+        local _, _, rank, _, _, _, l = GetProfessionInfo(p)
+        if l == line then return rank end
+      end
+    end
+  elseif GetNumSkillLines and GetSkillLineInfo then
+    local P = D.professions[line]
+    for i = 1, GetNumSkillLines() do
+      local name, header, _, rank = GetSkillLineInfo(i)
+      if not header and P and name == P.name then return rank end
+    end
+  end
+end
+
+local function recordSeen(id, d, s, line)
+  if d == nil or s == nil then return end
+  local _, owner = ns.FindRecipe(id)
+  if not owner or (line and owner ~= line) then return end   -- only the scanned profession's own recipes
   local S = DB.seen[id] or {}
   DB.seen[id] = S
   local e = S[d]
@@ -647,9 +688,12 @@ function ns.ScanOpenProfession()
   end
   P.known, P.scanned = known, true
   ns.live.diff, ns.live.craftable, ns.live.at, ns.live.line = diff, craftable, P.skill, line
-  if P.skill then
+  -- Record colours only when the window and the skill list agree on the skill: while switching professions
+  -- the window can briefly report one profession's skill with another's recipes.
+  local listed = listedSkill(line)
+  if P.skill and (listed == nil or listed == P.skill) then
     for id, d in pairs(diff) do
-      if known[id] then recordSeen(id, d, P.skill); ns.ApplySeen(id) end
+      if known[id] then recordSeen(id, d, P.skill, line); ns.ApplySeen(id) end
     end
     ns.ClearCache()
   end
@@ -697,6 +741,7 @@ f:SetScript("OnEvent", function(_, ev, arg1)
     BestSkillUpDB.shared, BestSkillUpDB.partner, BestSkillUpDB.pushAuctionator = nil, nil, nil
     ns.active = pickActive()
     addDisenchant()
+    sanitizeSeen()
     for id in pairs(DB.seen) do ns.ApplySeen(id) end
     indexMakers()
     indexEnchanterMade()
