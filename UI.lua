@@ -284,6 +284,65 @@ function renderRows()
   updateScrollbar()
 end
 
+-- Sortable columns. Each view's columns: what they sort by, the first direction on click, and the tie-break.
+-- No saved sort = the list's own order (cost per point / profit / learn level), shown on its column.
+local HUGE = math.huge
+local function nameOf(x) return x.r[1] or "" end
+local SORTS = {
+  skill = {
+    left = { first = "asc", default = false, cmp = function(a, b) return nameOf(a), nameOf(b), a.perPt or HUGE, b.perPt or HUGE end },
+    mid = { first = "desc", cmp = function(a, b) return a.p or 0, b.p or 0, a.perPt or HUGE, b.perPt or HUGE end },
+    right = { first = "asc", default = "asc", cmp = function(a, b) return a.perPt or HUGE, b.perPt or HUGE, -(a.p or 0), -(b.p or 0) end },
+  },
+  profit = {
+    left = { first = "asc", cmp = function(a, b) return nameOf(a), nameOf(b), -(a.profit or -HUGE), -(b.profit or -HUGE) end },
+    right = { first = "desc", default = "desc", cmp = function(a, b) return a.profit or -HUGE, b.profit or -HUGE, nameOf(a), nameOf(b) end },
+  },
+  recipes = {
+    left = { first = "asc", cmp = function(a, b) return nameOf(a), nameOf(b), a.r[5] or 0, b.r[5] or 0 end },
+    mid = { first = "asc", default = "asc", cmp = function(a, b) return a.r[5] or 0, b.r[5] or 0, nameOf(a), nameOf(b) end },
+    right = { first = "asc", cmp = function(a, b) return a.r[9] or "", b.r[9] or "", a.r[5] or 0, b.r[5] or 0 end },
+  },
+}
+-- The saved sort for a view, or its default: column, "asc"/"desc", and whether it's the default.
+local function sortFor(view)
+  local saved = DB().sorts and DB().sorts[view]
+  if saved and SORTS[view][saved.col] then return saved.col, saved.dir, false end
+  for col, c in pairs(SORTS[view]) do if c.default then return col, c.default, true end end
+end
+-- Rows with no price (cost per point or profit unknown) always go last, and the pinned Disenchant row first,
+-- whichever way the column is sorted.
+local function unpriced(x, view)
+  if view == "skill" then return x.perPt == nil or x.perPt == HUGE end
+  if view == "profit" then return x.profit == nil or x.profit == -HUGE end
+  return false
+end
+local function applySort(view)
+  local col, dir, isDefault = sortFor(view)
+  if isDefault or not col then return end      -- the list's own order already
+  local cmp, desc = SORTS[view][col].cmp, dir == "desc"
+  table.sort(list, function(a, b)
+    if (a.r and a.r.pinned) ~= (b.r and b.r.pinned) then return (a.r and a.r.pinned) and true or false end
+    local ua, ub = unpriced(a, view), unpriced(b, view)
+    if ua ~= ub then return ub end
+    local a1, b1, a2, b2 = cmp(a, b)
+    if a1 ~= b1 then if desc then return a1 > b1 else return a1 < b1 end end
+    if a2 ~= b2 then return a2 < b2 end
+    return (a.id or 0) < (b.id or 0)
+  end)
+end
+function UI.SortBy(col)
+  local view = View()
+  if not SORTS[view][col] then return end
+  local cur, dir = sortFor(view)
+  DB().sorts = DB().sorts or {}
+  if cur == col then dir = (dir == "asc") and "desc" or "asc" else dir = SORTS[view][col].first end
+  local d = SORTS[view][col].default
+  if d and d == dir then DB().sorts[view] = nil else DB().sorts[view] = { col = col, dir = dir } end   -- back at the default: forget it
+  UI.Update()
+end
+UI.SORTS = SORTS
+
 local function fillList()
   if View() == "recipes" then
     local owned, total, scanned
@@ -295,6 +354,7 @@ local function fillList()
   else
     list = ns.Evaluate()
   end
+  applySort(View())
   local key = ns.active .. View() .. Filter()
   if listFor ~= key then offset, listFor = 0, key end   -- new profession, tab or filter: back to the top
   offset = math.min(offset, maxOffset())
@@ -302,6 +362,7 @@ local function fillList()
 end
 
 function UI.ScrollInfo() return offset, #list, ROWS end
+function UI.CurrentList() return list end
 
 -- Mouse wheel: 3 rows a notch, a page with Shift. The bar on the right can be dragged or clicked.
 local function buildScroll()
@@ -500,7 +561,18 @@ function UI.Update()
     recipes = { "Recipe", "Learned at", "Source" } }
   local h = heads[View()]
   colHead:SetShown(not showOpts)
-  colHead.left:SetText(h[1]); colHead.mid:SetText(h[2]); colHead.right:SetText(h[3])
+  local scol, sdir = sortFor(View())
+  for _, col in ipairs({ "left", "mid", "right" }) do
+    local label = h[col == "left" and 1 or col == "mid" and 2 or 3]
+    local sortable = label ~= "" and SORTS[View()][col] ~= nil
+    local arrow = ""
+    if sortable and col == scol then
+      arrow = sdir == "desc" and " |TInterface\\Buttons\\Arrow-Down-Up:10:10|t" or " |TInterface\\Buttons\\Arrow-Up-Up:10:10|t"
+    end
+    colHead[col]:SetText(label .. arrow)
+    if col == scol then colHead[col]:SetTextColor(1, 1, 1) else colHead[col]:SetTextColor(1, 0.82, 0) end
+    colHead.btn[col]:SetShown(sortable)
+  end
   UI.SyncOptions()
   fillList()
   if showOpts then summary:SetText("") end
@@ -594,6 +666,16 @@ local function build()
   colHead.left = headText("LEFT", 2, 150, "LEFT")
   colHead.mid = headText("RIGHT", -(W - 24 - 230), 70, "RIGHT")   -- right edge = the rows' middle column
   colHead.right = headText("RIGHT", -2, 100, "RIGHT")
+  -- Click a header to sort by it; click again to reverse.
+  colHead.btn = {}
+  for _, col in ipairs({ "left", "mid", "right" }) do
+    local b = CreateFrame("Button", nil, colHead)
+    b:SetAllPoints(colHead[col]); b:SetHeight(14)
+    b:SetScript("OnClick", function() UI.SortBy(col) end)
+    b:SetScript("OnEnter", function() colHead[col]:SetAlpha(0.75) end)
+    b:SetScript("OnLeave", function() colHead[col]:SetAlpha(1) end)
+    colHead.btn[col] = b
+  end
   local line = colHead:CreateTexture(nil, "ARTWORK")
   line:SetColorTexture(1, 0.82, 0, 0.25); line:SetHeight(1)
   line:SetPoint("BOTTOMLEFT", 0, 0); line:SetPoint("BOTTOMRIGHT", 0, 0)
