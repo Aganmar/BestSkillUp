@@ -111,9 +111,11 @@ local function showRecipeTooltip(row)
     costTip:AddDoubleLine(("%d%%  ·  %.2f crafts/pt"):format(x.p * 100, 1 / x.p), ns.Money(x.perPt) .. "/pt", 1, 1, 1)
   end
   addReagentLines(x.c.lines)
-  if x.c.back > 0 then costTip:AddDoubleLine("Back", ns.Money(x.c.back) .. " |cff808080" .. x.c.rsrc .. "|r", 0.6, 0.6, 0.6) end
-  if x.c.rsrc == "disenchant" and ns.SalvagerOn() then
-    costTip:AddLine("Disenchant value (Arcane Salvager)", 0.6, 0.6, 0.6)
+  costTip:AddDoubleLine("Cost", ns.Money(x.c.cost), 0.6, 0.6, 0.6)
+  if x.c.back > 0 then
+    local src = x.c.rsrc
+    if src == "disenchant" then src = ns.SalvagerOn() and "D/E (salvager)" or "D/E" end
+    costTip:AddDoubleLine("Back", ns.Money(x.c.back) .. " |cff808080" .. src .. "|r", 0.6, 0.6, 0.6)
   end
   if not x.value then costTip:AddDoubleLine("Net", ns.Money(x.c.net), 0.6, 0.6, 0.6) end
   if x.value and ns.DB.resale == "none" then costTip:AddLine("Valued at AH or vendor (resale is set to Ignore)", 0.6, 0.6, 0.6) end

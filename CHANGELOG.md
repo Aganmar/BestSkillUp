@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Tooltip totals: a Cost line (all reagents) above Back and Net; Back shows its source as D/E, D/E (salvager), vendor or AH, replacing the separate Arcane Salvager line.
 - Tooltip: a reagent you'd craft or smelt yourself no longer shows a cost of its own; its materials are listed under it on » lines, each with its cost and where it comes from (nested reagents indent further).
 - Disenchant value now takes only the AH cut off dust, essences and shards, not the sell-through rate: enchanting materials nearly always sell. Crafted items sold on the AH still use both.
 - **Sortable columns:** click a column header to sort by it, click again to reverse; an arrow shows the current sort. Skill-up % sorts highest first, with cheaper cost per point first on ties; Cost per point cheapest first, with the higher skill-up chance first on ties. Works on the Profit and Recipes tabs too. Recipes with no price always stay at the bottom, and each tab remembers its sort.
