@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+- Recipe data re-checked against Wowhead after the raid release (11 Dec). WoW: Forever has lowered many learn levels and reagent counts:
+  - **Blacksmithing:** 89 recipes are learned earlier (often 15–25 points) with an orange range where they used to start yellow, e.g. Heavy Mithril Gauntlet 270 (was 295), Copper Chain Vest 55 (was 80); 32 Forever-only gear recipes need fewer reagents (e.g. Golden Pearls, Thorium Bars).
+  - **Tailoring:** 100 Forever-only cloth recipes need fewer dyes, bolts and essences; 16 have new learn levels (several Shadoweave and Black Mageweave patterns now start at 200).
+  - **Leatherworking:** new recipe Centaur Hoofwarmers (vendor, 165); 9 recipes learned earlier; 34 Forever-only recipes need fewer elementals and dyes.
+  - **Enchanting:** 18 recipes need fewer rare reagents, shards and dyes; Minor Wizard Oil learned at 5.
+  - **Alchemy, First Aid:** the Discolored Healing Potions, poultices and Alchemist's Stone are learned earlier.
+  - **Engineering:** Stealthman 52 and Unsanctified Grenade have new reagents; Dimensional Ripper - Everlook and Ultrasafe Transporter - Gadgetzan learned at 260.
+  - 42 recipes have newly listed sources.
+- Three colour corrections waiting for in-game proof (Heavy Mithril Helm, Thorium Armor, Thorium Belt) are settled: Wowhead's new thresholds match what was seen in game.
+
 ## 0.17.0
 - Tooltip totals: a Cost line (all reagents) above Back and Net; Back shows its source as D/E, D/E (salvager), vendor or AH, replacing the separate Arcane Salvager line.
 - Tooltip: a reagent you'd craft or smelt yourself no longer shows a cost of its own; its materials are listed under it on » lines, each with its cost and where it comes from (nested reagents indent further).
